@@ -74,6 +74,12 @@ NVMe over PCIe에서 host가 memory의 Submission Queue에 command를 쓰고 doo
 - [[SSD 펌웨어 입문 - 4 KiB 쓰기 한 건 따라가기#컴퓨터 구조|컴퓨터 구조 9편 목차]]에서 [[01 Arm과 SSD 컨트롤러의 역할 분담|Arm 코어]]부터 시작한다.
 - 4 KiB 쓰기 한 건을 [[03 MMIO와 장치 주소 공간|명령 읽기]]에서 [[05 DMA와 4 KiB 데이터 이동|데이터 전송]]까지 추적한다. 완료 뒤 옛값이 보인다면 [[08 Memory Barrier와 명령 공개 순서|관찰 순서]]와 [[09 Cache Coherency와 DMA 버퍼 소유권|캐시 사본]]을 구분해 본다.
 
+### SSD 펌웨어와 운영체제 및 RTOS
+
+- [[SSD 펌웨어 입문 - 4 KiB 쓰기 한 건 따라가기#운영체제와 RTOS|운영체제와 RTOS 12편 목차]]에서 [[01 OS와 RTOS의 시간 제약|응답 기한]]부터 시작한다.
+- 쓰기와 GC가 엇갈리는 문제는 [[06 Race Condition과 GC의 오래된 매핑|오래된 매핑]]에서 재현하고 [[07 Mutex와 매핑 보호|뮤텍스]]와 [[10 Atomic Operation과 큐 위치 예약|원자 연산]]을 비교한다.
+- 슬롯이 부족하면 [[08 Semaphore와 요청 슬롯 수|여유 개수와 반납]]을, 특정 작업이 끝나지 않으면 [[12 Deadlock과 펌웨어 진행 보장|교착과 기아]]를 확인한다.
+
 ### Phase 1: 상태와 흐름 제어
 
 1. [[01 FSM과 SSD 상태 전이]]

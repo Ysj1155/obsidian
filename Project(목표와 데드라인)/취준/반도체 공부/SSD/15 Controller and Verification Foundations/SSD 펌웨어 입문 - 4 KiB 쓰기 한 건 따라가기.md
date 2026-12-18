@@ -166,6 +166,28 @@ DMA(Direct Memory Access)는 CPU가 데이터를 한 단어씩 복사하는 일�
 - **Mutex**는 소유자가 잠그고 푸는 방식으로 공유 데이터 접근을 보호한다. **Semaphore**는 남은 자원 수나 이벤트를 전달하는 데 쓴다. 서로가 가진 자원을 놓기만 기다리며 진행하지 못하면 **deadlock**이다.
 - **Atomic operation**은 해당 연산이 다른 참여자에게 중간 단계 없이 보이도록 한다. 매핑 읽기와 쓰기가 각각 원자적이어도 그 사이에 다른 작업이 끼어들 수 있다. 3절에서 둘을 함께 보호한 이유다.
 
+**운영체제와 RTOS 심화 12편** · 4 KiB 쓰기와 GC가 같은 자원을 요구할 때 누가 먼저 실행되고, 무엇을 기다리며, 누가 결과를 공개하는지 따라간다.
+
+| 노트 | 읽고 설명할 질문 |
+|---|---|
+| [[01 OS와 RTOS의 시간 제약\|01 OS와 RTOS]] | 평균 응답이 더 빠른데도 기한을 놓칠 수 있을까? |
+| [[02 Process와 Thread 그리고 펌웨어 Task\|02 Process와 Thread]] | 동시에 32건을 처리하려면 태스크도 32개여야 할까? |
+| [[03 Scheduling과 NAND 작업 선택\|03 Scheduling]] | 우선순위가 높은 읽기가 왜 바로 시작되지 않을까? |
+| [[04 Context Switch와 완료 인터럽트\|04 Context Switch]] | 인터럽트가 들어오면 언제나 다른 태스크가 실행될까? |
+| [[05 Message Queue와 요청 전달\|05 Message Queue]] | 큐에 슬롯 번호를 보낸 뒤 바로 재사용해도 될까? |
+| [[06 Race Condition과 GC의 오래된 매핑\|06 Race Condition]] | GC 복사가 성공했는데 어떻게 새 데이터가 사라질까? |
+| [[07 Mutex와 매핑 보호\|07 Mutex]] | 매핑을 보호할 때 어디서 잠그고 어디서 풀어야 할까? |
+| [[08 Semaphore와 요청 슬롯 수\|08 Semaphore]] | 완료 알림 하나가 완료 요청 한 건을 뜻할까? |
+| [[09 Critical Section과 Spinlock\|09 Spinlock]] | 인터럽트를 막았는데도 왜 빈 슬롯을 두 번 꺼낼 수 있을까? |
+| [[10 Atomic Operation과 큐 위치 예약\|10 Atomic Operation]] | 원자적으로 번호를 받으면 그 슬롯의 내용도 준비됐을까? |
+| [[11 Priority Inversion과 긴 꼬리 지연\|11 Priority Inversion]] | 관련 없는 통계 작업이 어떻게 읽기 지연을 늘릴까? |
+| [[12 Deadlock과 펌웨어 진행 보장\|12 Deadlock]] | 요청 처리가 멈췄을 때 누구의 진행을 확인해야 할까? |
+
+> [!example]- 실제 코드와 실습을 함께 읽는 방법
+> [Cosmos+의 요청 스케줄러](https://freshliver.github.io/ocp-fw/request__schedule_8c_source.html)에서 `SyncAvailFreeReq`를 찾고, [DeepFlash 논문](https://files.usenix.org/s3fs-public/cdn/fast20-zhang_jie.pdf) 5.1~5.2절에서 여러 작업자가 같은 큐와 주소를 다루는 방법을 본다. 둘 다 연구용 구현이다. FreeRTOS와 Zephyr는 커널 동작을 비교하기 위한 자료다.
+>
+> 3절의 X → P100 사례부터 복습하려면 06, 07, 10편 순서로 읽는다. 예제는 C11을 지원하는 Linux에서 `gcc -std=c11 -Wall -Wextra -pthread example.c -o example`로 빌드하고 `./example`로 실행한다.
+
 ### NVMe와 PCIe
 
 [[NVMe]]는 명령과 완료의 규칙을 정하고 [[PCIe]]는 이 예제의 전송 경로를 제공한다. **SQ/CQ**는 명령과 결과를 각각 담고 **doorbell**은 큐 위치를 알린다. **PRP**는 데이터 버퍼를 찾는 단서이고 **MSI-X**는 완료를 알리는 한 방법이다. 1절의 표를 가리고 이 다섯 용어를 순서대로 말해 보자.
