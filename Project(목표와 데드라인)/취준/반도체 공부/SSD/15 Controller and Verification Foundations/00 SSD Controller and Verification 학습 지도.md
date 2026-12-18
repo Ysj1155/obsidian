@@ -80,6 +80,12 @@ NVMe over PCIe에서 host가 memory의 Submission Queue에 command를 쓰고 doo
 - 쓰기와 GC가 엇갈리는 문제는 [[06 Race Condition과 GC의 오래된 매핑|오래된 매핑]]에서 재현하고 [[07 Mutex와 매핑 보호|뮤텍스]]와 [[10 Atomic Operation과 큐 위치 예약|원자 연산]]을 비교한다.
 - 슬롯이 부족하면 [[08 Semaphore와 요청 슬롯 수|여유 개수와 반납]]을, 특정 작업이 끝나지 않으면 [[12 Deadlock과 펌웨어 진행 보장|교착과 기아]]를 확인한다.
 
+### SSD 펌웨어와 NVMe 및 PCIe
+
+- [[SSD 펌웨어 입문 - 4 KiB 쓰기 한 건 따라가기#NVMe와 PCIe|NVMe와 PCIe 17편 목차]]에서 부팅부터 따라가거나 [[NVMe]]와 [[PCIe]]의 4 KiB 사례를 나란히 읽는다.
+- 펌웨어 경로는 [[06 NVMe SQE와 Read Write 명령 해독|명령 해독]] → [[08 PRP와 페이지 경계 및 PRP List|버퍼 찾기]] → [[10 PCIe TLP와 Memory Read Write 및 Completion|트랜잭션]] → [[13 NVMe CQE와 Phase Tag 및 Status|완료 해독]] 순서다.
+- 검증 경로는 [[11 PCIe MPS와 MRRS 및 전송 분할|패킷 수 계산]], [[15 Flush와 FUA 및 쓰기 영속성|영속성 판정]], [[16 PCIe AER와 NVMe Timeout 및 Reset|시간 초과 복구]], [[17 PCIe ASPM과 NVMe APST|유휴 후 지연]]에서 증상을 골라 본다.
+
 ### Phase 1: 상태와 흐름 제어
 
 1. [[01 FSM과 SSD 상태 전이]]

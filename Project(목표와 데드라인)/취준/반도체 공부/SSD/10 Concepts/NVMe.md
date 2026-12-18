@@ -11,9 +11,13 @@ tags:
 type: concept
 domain: Storage Protocol
 created: 2026-11-27
+updated: 2026-12-18
 ---
 
 # NVMe
+
+> [!tip] 심화 읽기
+> [[SSD 펌웨어 입문 - 4 KiB 쓰기 한 건 따라가기#NVMe와 PCIe|펌웨어 심화 17편 목차]] · [[03 NVMe Controller 초기화와 Admin Queue|부팅과 관리 큐]] → [[04 Identify와 Namespace 및 LBA Format|장치와 주소 단위 확인]] → [[05 IO SQ와 CQ 생성 및 Queue Depth|I/O 큐 구성]] → [[06 NVMe SQE와 Read Write 명령 해독|명령 해독]] → [[07 Doorbell과 원형 큐의 공개 순서|Doorbell]] → [[08 PRP와 페이지 경계 및 PRP List|PRP]] 또는 [[09 SGL과 분산 버퍼 검증|SGL]] → [[13 NVMe CQE와 Phase Tag 및 Status|완료 해독]] → [[14 MSI-X와 Polling 및 Interrupt Coalescing|알림과 폴링]]
 
 호스트가 SSD에 4 KiB 읽기를 요청했을 때, SSD는 **어느 논리 블록을 읽을지, 결과를 호스트 메모리 어디에 놓을지, 완료를 어떻게 알릴지**를 알아야 한다. NVMe over PCIe의 큐와 명령을 이 세 질문에 맞춰 따라간다. 상태 로그부터 보고 왔다면 Get Log Page 역시 이 구조 위에서 실행되는 Admin 명령이다. [[NVMe SMART Telemetry]]
 
@@ -51,13 +55,37 @@ SSD:    CQ 엔트리 DMA 쓰기 → 필요하면 인터럽트
 호스트: CQ 엔트리 확인 및 I/O 완료 처리 → CQ head doorbell 갱신
 ```
 
-1. **명령 작성.** 호스트가 SQ 엔트리에 opcode·CID·NSID·SLBA·NLB를 쓰고, 데이터가 도착할 호스트 메모리 위치를 데이터 포인터로 지정한다. PRP는 메모리 페이지 기준의 물리 메모리 위치 정보를 전달하고, 지원되는 경우 SGL은 주소·길이 등으로 버퍼 구간을 기술한다. DMA 관점의 주소는 IOMMU 매핑을 거칠 수 있다.
+1. **명령 작성.** 호스트가 SQ 엔트리에 opcode·CID·NSID·SLBA·NLB를 쓰고, 데이터가 도착할 호스트 메모리 위치를 데이터 포인터로 지정한다. PRP는 컨트롤러가 접근할 DMA 주소를 활성 메모리 페이지 단위로 기술한다. 지원되는 경우 SGL로 주소와 길이를 지정할 수 있다. IOMMU가 있으면 DMA 주소와 CPU 물리 주소가 다를 수 있다.
 2. **제출.** 드라이버가 명령 내용을 컨트롤러에 보이게 한 후 MMIO로 SQ tail doorbell을 갱신한다. Doorbell에는 새 꼬리 위치가 들어간다. 명령 본문과 payload는 메모리를 통해 전달된다.
 3. **실행.** 컨트롤러가 SQ에서 명령을 가져온다. Read라면 실제 데이터를 호스트 버퍼에 DMA로 쓰고, Write라면 그 버퍼에서 데이터를 DMA로 읽는다. NAND·캐시·내부 병렬성의 구체적 사용 방식은 구현에 따른다.
 4. **완료.** 컨트롤러는 CQ에 SQID·CID·SQ Head 정보·상태 코드 등을 적는다. 인터럽트가 설정된 경로에서는 호스트에 알릴 수 있고, 호스트가 polling으로 확인하는 구성도 있다.
 5. **회수.** 호스트는 phase tag로 해당 슬롯의 엔트리가 새 것인지 구분하고 SQID·CID로 원래 요청을 찾는다. 소비한 CQ 위치를 head doorbell로 알리면 컨트롤러가 슬롯을 재사용할 수 있다.
 
 SQ에서 명령을 가져갔다는 사실과 명령 처리가 끝났다는 사실은 서로 다른 이벤트다. 여러 요청이 있을 때 완료 순서가 제출 순서와 다를 수 있으므로, 드라이버는 큐 위치 하나만 보고 원본 요청을 찾지 않는다. [NVMe over PCIe Transport](https://nvmexpress.org/wp-content/uploads/NVMe-over-PCIe-Transport-Specification-1_0-2021.06.02-Ratified-1.pdf) · [Linux NVMe PCI endpoint 구현 설명](https://www.kernel.org/doc/html/v6.14/nvme/nvme-pci-endpoint-target.html)
+
+### 실전 해독: 64바이트 명령에서 16바이트 완료까지
+
+아래는 **서로 이어지는 가상 덤프 한 쌍**이다. 이미 little-endian 바이트를 정수로 변환했다. SQ 2는 CQ 1에 연결되어 있고, 8칸 SQ의 슬롯 7에 한 건만 기록한다. NSID 1의 데이터 블록은 512 B, 별도 메타데이터 없음, 메모리 페이지 4 KiB다.
+
+```text
+SQ 2, slot 7     DW0=002A0002  DW1=00000001
+                 PRP1=00000000_00100F80  PRP2=00000000_00300000
+                 DW10=000000C8 DW11=00000000 DW12=00000007
+CQ 1, slot 0     DW0=00000000  DW1=00000000
+                 DW2=00020000  DW3=0001002A
+```
+
+1. **요청 식별**. DW0 상위 16비트 002Ah는 42다. 하위 바이트 02h는 NVM Read다. 명령이 들어온 큐를 더하면 키는 (SQ 2, CID 42)다.
+2. **범위**. 시작은 C8h, 즉 200이다. NLB=7은 8블록이므로 200~207의 데이터를 읽는다. PRP1의 페이지에 128 B가 남아 나머지 3968 B를 PRP2 위치에 쓴다. [[PCIe#같은 4 KiB 요청을 패킷으로 세기|이 두 조각의 패킷 수]]를 구해 보자.
+3. **공개**. 슬롯 7을 채우면 다음 tail은 0이다. 7편에서 슬롯 0까지 하나 더 채우는 변형과 비교해 보자.
+4. **완료 확인**. 첫 바퀴라면 기대 phase는 1이다. DW3 상위 워드 0001h는 P=1, SC=0, SCT=0이다. 하위 워드의 CID 42와 DW2의 SQID 2가 일치한다. DW2 하위 0은 소비한 SQ head가 0으로 돌아왔다는 보고다.
+5. **반납**. 다른 완료를 더 소비하지 않았다면 CQ 1의 head에 1을 알린다. 0으로 쓴 SQ tail과 1로 쓴 CQ head는 서로 다른 레지스터다.
+
+이제 같은 덤프에서 DW3만 `8005002A`로 바꾸면 어떻게 될까? 13편의 오류 예제와 같은 값이다. CID도 phase도 같지만 상태가 달라진다. 명령과 완료를 연결한 뒤 성공 여부를 별도로 판정하는 이유다.
+
+### 공개 펌웨어를 따라갈 때 놓치기 쉬운 경계
+
+[Cosmos+ 명령 수신](https://freshliver.github.io/ocp-fw/host__lld_8c_source.html)의 `get_nvme_cmd`는 슬롯 번호로 내부 SRAM을 찾는다. [I/O 처리](https://freshliver.github.io/ocp-fw/nvme__io__cmd_8c_source.html)의 `handle_nvme_io_read`는 LBA와 길이를 꺼낸다. [요청 변환](https://freshliver.github.io/ocp-fw/request__transform_8c_source.html)의 `IssueNvmeDmaReq`는 내부 요청에서 원래 명령 슬롯을 찾아 전송을 발행한다. 이것은 구조를 읽기 위한 공개 구현이다. 위 가상 덤프의 512 B 포맷과 PRP 배치가 그 보드 설정에서 그대로 실행된다는 전제는 두지 않는다.
 
 ## 5. Queue Depth와 완료 시간
 
@@ -76,6 +104,14 @@ SQ에서 명령을 가져갔다는 사실과 명령 처리가 끝났다는 사�
 | Timeout / reset | 호스트가 기한 안에 완료를 받지 못한 상황일 수 있다. OS·driver·PCIe 오류와 함께 보고, 기존 명령이 어디까지 처리됐는지 추가 증거를 확인한다. |
 
 TRIM을 연결해 보면 OS의 discard 요청이 NVMe 경로에서 Dataset Management의 Deallocate로 내려갈 수 있다. 논리 범위를 더 이상 사용하지 않는다는 통지이며, 기존 물리 페이지의 즉시 소거나 보안 삭제 완료를 증명하려면 다른 근거가 필요하다. [[TRIM]] · [[SSD 전력 손실 보호 원리]] · [[SSD 통신 프로토콜]]
+
+### 성공, 영속성, 미확정 결과를 나누는 기준
+
+휘발성 쓰기 캐시를 사용하면 같은 namespace에서 Write A 성공 → Flush 제출 → Write B 성공 → Flush 성공 순서일 때 A는 해당 Flush가 포함해야 한다. B까지 남을 수 있지만 그 Flush만으로 B의 영속성을 요구할 수 없다. B에도 보장이 필요하면 해당 Write의 FUA 또는 B 완료 뒤 별도 Flush 성공을 확인한다. [[15 Flush와 FUA 및 쓰기 영속성|주소별 복구 판정 예제]]
+
+CQE 오류와 CQE를 기한 내 발견하지 못한 경우도 나눈다. 후자는 장치가 이미 쓰기를 수행했을 수 있다. 같은 주소에 더 새 쓰기가 끝났다면 과거 요청의 무조건적인 재시도는 최신 값을 덮을 수 있다. [[16 PCIe AER와 NVMe Timeout 및 Reset|타임아웃과 리셋 분석]]
+
+**규격에서 확인할 곳** · [Base 2.3](https://nvmexpress.org/wp-content/uploads/NVM-Express-Base-Specification-Revision-2.3-2025.08.01-Ratified.pdf)의 Queue Model, Completion Queue Entry, Flush와 [NVM Command Set 1.2](https://nvmexpress.org/wp-content/uploads/NVM-Express-NVM-Command-Set-Specification-Revision-1.2-2025.08.01-Ratified.pdf)의 Read, Write, Identify Namespace를 대조한다.
 
 ## 7. 무노트 복습
 

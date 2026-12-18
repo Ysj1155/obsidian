@@ -192,6 +192,33 @@ DMA(Direct Memory Access)는 CPU가 데이터를 한 단어씩 복사하는 일�
 
 [[NVMe]]는 명령과 완료의 규칙을 정하고 [[PCIe]]는 이 예제의 전송 경로를 제공한다. **SQ/CQ**는 명령과 결과를 각각 담고 **doorbell**은 큐 위치를 알린다. **PRP**는 데이터 버퍼를 찾는 단서이고 **MSI-X**는 완료를 알리는 한 방법이다. 1절의 표를 가리고 이 다섯 용어를 순서대로 말해 보자.
 
+**NVMe와 PCIe 심화 17편** · 먼저 [[NVMe]]에서 명령을 해독하고 [[PCIe]]에서 같은 요청을 패킷으로 바꿔 본다. 예시 경로는 호스트 메모리에 큐를 둔 로컬 NVMe다. 512 B 블록 8개를 읽고 방향을 바꿔 쓸 때 무엇이 달라지는지 따라간다.
+
+| 노트 | 읽고 설명할 질문 |
+|---|---|
+| [[01 PCIe Link Training과 LTSSM\|01 Link Training]] | 링크가 올라왔는데 왜 NVMe 명령을 못 보낼까? |
+| [[02 PCIe BAR와 Bus Master 및 DMA 주소\|02 BAR와 Bus Master]] | 레지스터는 읽히는데 SSD가 SQ를 못 읽는 이유는? |
+| [[03 NVMe Controller 초기화와 Admin Queue\|03 Controller 초기화]] | 첫 명령을 보내기 전에 큐를 어떻게 만들까? |
+| [[04 Identify와 Namespace 및 LBA Format\|04 Identify]] | NLB가 7인데 왜 4 KiB일 수도 32 KiB일 수도 있을까? |
+| [[05 IO SQ와 CQ 생성 및 Queue Depth\|05 SQ와 CQ]] | SQ 2번을 CQ 1번에 연결하면 완료를 어떻게 찾을까? |
+| [[06 NVMe SQE와 Read Write 명령 해독\|06 SQE]] | 명령 64바이트에서 주소와 길이를 어떻게 복원할까? |
+| [[07 Doorbell과 원형 큐의 공개 순서\|07 Doorbell]] | tail이 7에서 1이 되면 몇 건을 제출한 걸까? |
+| [[08 PRP와 페이지 경계 및 PRP List\|08 PRP]] | 똑같은 4 KiB 요청에 포인터가 두 개 필요한 이유는? |
+| [[09 SGL과 분산 버퍼 검증\|09 SGL]] | 서로 떨어진 두 메모리 구간을 어떻게 기술할까? |
+| [[10 PCIe TLP와 Memory Read Write 및 Completion\|10 TLP]] | SSD가 Read 결과를 보낼 때 왜 Memory Write를 쓸까? |
+| [[11 PCIe MPS와 MRRS 및 전송 분할\|11 MPS와 MRRS]] | 4 KiB 한 건이 왜 16개보다 많은 패킷으로 나뉠까? |
+| [[12 PCIe Flow Control과 Tag 및 Replay\|12 Flow Control과 Replay]] | 링크에 대역폭이 남아도 전송을 멈추는 이유는? |
+| [[13 NVMe CQE와 Phase Tag 및 Status\|13 CQE와 Phase Tag]] | 오래된 슬롯과 새 완료를 어떻게 구별할까? |
+| [[14 MSI-X와 Polling 및 Interrupt Coalescing\|14 MSI-X와 Polling]] | 완료가 4개인데 인터럽트가 한 번만 와도 될까? |
+| [[15 Flush와 FUA 및 쓰기 영속성\|15 Flush와 FUA]] | 어느 쓰기까지 전원 복구 후 남아야 할까? |
+| [[16 PCIe AER와 NVMe Timeout 및 Reset\|16 AER와 Reset]] | 타임아웃 뒤 쓰기가 실행됐는지 판정할 수 있을까? |
+| [[17 PCIe ASPM과 NVMe APST\|17 ASPM과 APST]] | 유휴 후 첫 요청만 늦으면 어떤 가설을 나눌까? |
+
+> [!example]- 규격과 소스 코드를 함께 읽는 방법
+> [Base 2.3](https://nvmexpress.org/wp-content/uploads/NVM-Express-Base-Specification-Revision-2.3-2025.08.01-Ratified.pdf)에서 공통 동작, [NVM Command Set 1.2](https://nvmexpress.org/wp-content/uploads/NVM-Express-NVM-Command-Set-Specification-Revision-1.2-2025.08.01-Ratified.pdf)에서 Read와 Write, [PCIe Transport 1.0](https://nvmexpress.org/wp-content/uploads/NVMe-over-PCIe-Transport-Specification-1_0-2021.06.02-Ratified-1.pdf)에서 doorbell과 인터럽트를 확인한다. 여기서는 세 문서가 다루는 공통적인 로컬 경로를 선택했다. 적용 장치의 규격 버전과 지원 기능은 별도로 확인한다.
+>
+> Cosmos+는 공개 연구용 SSD 구현이다. Linux host는 상대편 드라이버, Linux endpoint target은 장치 역할의 별도 구현이다. PCIe 링크 동작은 컨트롤러의 하드웨어 IP가 맡기도 한다. 각 편의 C11 계산 예제는 PC에서 `gcc -std=c11 -Wall -Wextra example.c -o example`로 빌드해 `./example`로 실행한다. 장치에 명령을 보내거나 실제 패킷을 측정하지 않는다.
+
 ### NAND Flash
 
 - **Channel, die, plane**은 각각 컨트롤러와 NAND 사이의 통신 경로, 칩 하나, 다이 내부의 메모리 구역을 가리킨다. 병렬 실행 가능 여부는 자원 공유와 명령 제약에 달려 있다.
