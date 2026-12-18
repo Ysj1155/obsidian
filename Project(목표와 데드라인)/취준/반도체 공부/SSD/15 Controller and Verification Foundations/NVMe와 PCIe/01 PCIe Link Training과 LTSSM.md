@@ -77,7 +77,7 @@ int main(void) {
 ## 출처와 읽을 곳
 
 - [PCI-SIG · Seamless Transition to PCIe 5.0](https://pcisig.com/sites/default/files/files/PCI-SIG-Seamless_Transition_to_PCIe_5.0_in_System_Implementations_FINAL.pdf) Gen별 전송률과 equalization 조건을 비교한다.
-- [AMD · PG213 Configuration Status Interface](https://docs.amd.com/r/en-US/pcie4_uscale_plus/Configuration-Status-Interface?contentId=JLIH4SeeTE1hNaxGnF_laQ) IP가 소프트웨어나 계측 회로에 노출할 수 있는 링크 상태의 사례다.
+- [AMD · PG213 Configuration Status Interface](https://docs.amd.com/r/en-US/pcie4_uscale_plus/Configuration-Status-Interface) IP가 소프트웨어나 계측 회로에 노출할 수 있는 링크 상태의 사례다.
 - [Cosmos+ · host_lld.c](https://freshliver.github.io/ocp-fw/host__lld_8c_source.html) `dev_irq_handler` 95~103행의 사건과 현재 상태 읽기를 구분한다.
 - [Linux · ASPM과 링크 상태](https://wireless.docs.kernel.org/en/latest/en/users/documentation/aspm.html) LnkCap과 LnkSta 출력 예시를 본다.
 

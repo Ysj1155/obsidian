@@ -74,7 +74,7 @@ int main(void) {
 ## 출처와 읽을 곳
 
 - [AMD/Xilinx · Understanding Performance of PCI Express Systems](https://docs.amd.com/api/khub/documents/4uw~7uS2eK5x7lKbNdxWlw/content) Maximum Read Request Size, MPS와 RCB를 대조한다.
-- [AMD · PG055 전송 크기와 경계](https://docs.amd.com/r/en-US/axi_pcie/Max-Payload-Size-for-PCIe-Max-Read-Request-Size-or-4K-Page-Violated?contentId=PjLGlFo7OAvOJ6fP8UEwCg) IP에서 최대 크기와 4 KiB 경계를 검사하는 사례다.
+- [AMD · PG055 전송 크기와 경계](https://docs.amd.com/api/khub/documents/zSMQ68gGxltBaa_69HtCJg/content#page=61) IP에서 최대 크기와 4 KiB 경계를 검사하는 사례다.
 - [NVM Express · Base 2.3](https://nvmexpress.org/wp-content/uploads/NVM-Express-Base-Specification-Revision-2.3-2025.08.01-Ratified.pdf) CC.MPS와 PRP 경계 규칙을 본다.
 - [Cosmos+ · request_transform.c](https://freshliver.github.io/ocp-fw/request__transform_8c_source.html) `IssueNvmeDmaReq`의 주소 증가 단위와 비교한다.
 

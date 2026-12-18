@@ -72,7 +72,7 @@ Cosmos+ `set_auto_rx_dma`에서 `HOST_DMA_FIFO_CNT_REG_ADDR`를 읽으며 기다
 ## 출처와 읽을 곳
 
 - [AMD/Xilinx · Understanding Performance of PCI Express Systems](https://docs.amd.com/api/khub/documents/4uw~7uS2eK5x7lKbNdxWlw/content) Flow Control과 읽기 왕복 지연을 본다.
-- [Intel · AN 855 PCI Express High Performance](https://cdrdv2-public.intel.com/666287/an855-683504-666287.pdf) credit 갱신 및 태그 재사용 타이밍 그림을 본다.
+- [Intel · AN 855 PCI Express High Performance](https://cdrdv2-public.intel.com/666287/an855-683504-666287.pdf#page=5) credit 갱신 및 태그 재사용 타이밍 그림을 본다.
 - [AMD · PG054 Error Detection](https://docs.amd.com/r/en-US/pg054-7series-pcie/Error-Detection) LCRC, ACK/NAK와 replay timer 오류 처리를 확인한다.
 - [Cosmos+ · host_lld.c](https://freshliver.github.io/ocp-fw/host__lld_8c_source.html) `set_auto_rx_dma`의 FIFO 조건을 대조한다.
 

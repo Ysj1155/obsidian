@@ -35,7 +35,7 @@ NVMe 명령은 PCIe 이외의 transport에서도 사용할 수 있다. 이 노�
 
 **Controller**는 호스트 명령과 완료 처리를 제공하는 엔티티다. **Namespace**는 호스트가 논리 블록 단위로 접근하는 저장 공간이며, 명령은 NSID로 대상을 식별할 수 있다. 같은 LBA 번호라도 namespace가 다르면 다른 논리 공간의 주소다. 파티션은 보통 OS가 namespace의 블록 공간 안에서 나눈 구획이다.
 
-Read·Write 명령에서 `SLBA`는 시작 LBA, `NLB`는 0부터 세는 블록 수 필드다. `SLBA=200, NLB=7`이라면 LBA 200–207의 8개 블록이다. LBA 데이터 크기가 512 B라면 4 KiB, 4 KiB라면 32 KiB다. 실제 LBA 데이터 크기는 Identify Namespace에서 active LBA format을 확인한다. NAND 물리 주소는 SSD의 [[FTL]]이 해석한다. [[LBA LPN PPN]]
+Read·Write 명령에서 `SLBA`는 시작 LBA, `NLB`는 0부터 세는 블록 수 필드다. `SLBA=200, NLB=7`이라면 LBA 200–207의 8개 블록이다. LBA 데이터 크기가 512 B라면 4 KiB, 4 KiB라면 32 KiB다. 실제 LBA 데이터 크기는 Identify Namespace에서 active LBA format을 확인한다. NAND 물리 주소는 SSD의 [[10 Concepts/FTL|FTL]]이 해석한다. [[LBA LPN PPN]]
 
 ## 3. 부팅 시 큐가 생기는 순서
 
