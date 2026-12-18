@@ -22,8 +22,7 @@
               "title": "SSD Host Device Path"
             }
           }
-        ],
-        "stacked": true
+        ]
       }
     ],
     "direction": "vertical"
