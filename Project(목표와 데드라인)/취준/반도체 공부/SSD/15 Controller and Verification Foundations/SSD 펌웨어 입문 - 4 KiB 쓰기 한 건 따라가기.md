@@ -248,6 +248,8 @@ DMA(Direct Memory Access)는 CPU가 데이터를 한 단어씩 복사하는 일�
 >
 > 각 편의 C11 코드는 `gcc -std=c11 -Wall -Wextra example.c -o example`과 `./example`로 실행한다. 예시 수치는 원리를 비교하기 위한 모형이며 장치에 프로그램이나 소거 명령을 보내지 않는다.
 
+ONFI 규격 PDF가 열리지 않을 때는 [Parameter Page 필드](https://codebrowser.dev/linux/linux/include/linux/mtd/onfi.h.html)와 [초기화 코드](https://codebrowser.dev/linux/linux/drivers/mtd/nand/raw/nand_onfi.c.html)를 대조한다.
+
 ### FTL과 복구
 
 - **L2P**는 논리 주소에서 현재 물리 위치를 찾는다. **P2L**은 물리 위치에서 관련 논리 주소를 찾는다. GC는 옮길 페이지가 지금도 유효한지 확인해야 한다.

@@ -39,6 +39,12 @@ ONFI의 표준 탐색 경로에서는 초기 상태에서 통신할 수 있는 �
 
 보드가 정해진 연구용 펌웨어는 일부 값을 빌드 설정으로 고정할 수도 있다. Cosmos+ `IssueNandReq`의 RESET과 SET_FEATURE 분기에서 `V2FResetSync`와 `V2FEnterToggleMode`가 보인다. 이 사례를 ONFI 자동 탐색 절차의 구현 증거로 쓰지 않는다.
 
+### 원시 필드를 어떻게 신뢰할까?
+
+Linux의 raw NAND 드라이버는 기본 Parameter Page의 앞 254바이트로 CRC16을 계산해 저장된 CRC와 비교한다. 한 사본이 불일치했다고 바로 다음 단계로 넘어가지 않는다. 중복 사본이 모두 맞지 않으면 여러 사본을 이용해 비트별 다수결로 복원을 시도하고 다시 CRC를 확인하는 경로도 있다. CRC 통과는 전송된 표에 대한 검사다. 그 부품을 보드가 지원하는지까지 보장하지는 않는다.
+
+필드 정의에서 데이터 영역 크기, 여분 영역 크기, 블록당 페이지 수의 타입을 보면 폭이 서로 다르다. little-endian 변환, 지원 범위, 곱셈의 정수 폭을 확인하고 프로그램 순서와 ECC 요구사항을 검토한다. Linux 예제는 외부에서 읽을 수 있는 비교 자료이며 Cosmos+가 이 함수를 호출하는 것은 아니다.
+
 ## 주소 핀에서 보는 순서
 
 명령, 주소, 데이터가 버스를 시간별로 나눠 쓴다. 전통적인 병렬 NAND에서는 CLE와 ALE로 명령과 주소 래치를 구분한다. 둘 다 필요한 동작에서는 column을 먼저, row를 뒤에 내보내며 각 주소의 낮은 바이트가 먼저다. column은 페이지 안 위치, row는 페이지와 블록 및 필요한 LUN 주소를 선택한다. 블록 소거는 column이 필요 없다.
@@ -70,6 +76,8 @@ int main(void) {
 ## 출처와 읽을 곳
 
 - [ONFI · Open NAND Flash Interface 5.1](https://onfi.org/files/onfi_5_1_final_1%2C-d-%2C0%20%281%29.pdf) 3장 Addressing, 초기 탐색 절차와 5.7.1 Parameter Page 정의를 찾는다.
+- [Linux · nand_onfi.c](https://codebrowser.dev/linux/linux/drivers/mtd/nand/raw/nand_onfi.c.html) 188~207행에서 사본별 CRC와 재검사를 확인한다.
+- [Linux · onfi.h](https://codebrowser.dev/linux/linux/include/linux/mtd/onfi.h.html)에서 Parameter Page 필드를 대조한다. 규격 PDF에 접근하기 어려울 때 함께 읽는다.
 - [Cosmos+ · request_schedule.c](https://freshliver.github.io/ocp-fw/request__schedule_8c_source.html) `IssueNandReq` 1057~1067행의 초기화 관련 명령을 본다.
 
 개념으로 돌아가기 · [[NAND Flash와 NOR Flash의 차이]] · [[SSD 기본 원리와 구조]]
