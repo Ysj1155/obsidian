@@ -18,7 +18,7 @@ type: project
 status: growing
 domain: SSD FTL Validation
 created: 2026-07-15
-updated: 2026-07-28
+updated: 2026-12-18
 source: C:\Users\nei11\venv\venv\GC
 source_type: local-project
 reliability: deterministic-simulator
@@ -49,7 +49,7 @@ related_roles:
 | 프로젝트 유형 | bounded deterministic simulator |
 | 핵심 대상 | page-mapped FTL, GC, TRIM, metadata durability, request protocol, recovery boundary |
 | 주요 evidence | deterministic probe, manifest, summary CSV, trace, strict invariant, pytest |
-| 현재 suite 상태 | handoff 기준 warning-strict full suite 387 passed |
+| 테스트 근거 | [프로젝트 README](file:///C:/Users/nei11/venv/venv/GC/readme.md)의 기록과 개별 테스트를 구분한다. 아래 3개 시나리오는 저장 결과 기준이다. |
 | 하지 않는 주장 | 실제 SSD firmware, NVMe 성능 예측, physical NAND reliability proof |
 
 ## 주요 branch
@@ -76,6 +76,7 @@ related_roles:
 ## 내부 모델 범위
 
 - 포함:
+  - 선택적 페이지 바이트 저장, 두 슬롯 체크포인트와 재시작, 병렬 NAND 가상 시간 모델
   - page-mapped out-of-place write
   - `LPN -> PPN` mapping과 reverse mapping
   - overwrite, TRIM, GC, valid-page migration, block erase
@@ -93,6 +94,27 @@ related_roles:
   - 실제 NAND cell degradation, ECC, retention, read disturb 물리 정확도
   - hardware monotonic counter, network quorum/consensus, storage-fabric reservation semantics
   - 실제 SSD latency 예측
+
+## 저장 결과에서 시작하는 펌웨어 공부
+
+[[SSD 펌웨어 입문 - 4 KiB 쓰기 한 건 따라가기#FTL과 복구|FTL과 복구 15편 목차]] · [저장된 실행 요약](file:///C:/Users/nei11/venv/venv/GC/results/recovery_scenarios_mvp/report.md) · [시나리오 해설](file:///C:/Users/nei11/venv/venv/GC/docs/recovery_scenarios_review.md)
+
+세 사례는 10블록 × 4페이지, 논리 페이지 16개, 페이지당 시험 패턴 16바이트, seed 17로 기록됐다. 원본은 총 45단계이며 45개의 독립 실험이라는 뜻은 아니다. 오른쪽 질문에 먼저 답하고 파일의 해당 단계를 확인한다.
+
+| 저장된 사례 | 확인할 단계 | 설명할 내용 |
+|---|---|---|
+| [overwrite_restart](file:///C:/Users/nei11/venv/venv/GC/results/recovery_scenarios_mvp/overwrite_restart/scenario.json) | 4, 8, 12 | AA → AA → CC. BB 이미지는 왜 선택되지 않았나? |
+| [gc_restart](file:///C:/Users/nei11/venv/venv/GC/results/recovery_scenarios_mvp/gc_restart/scenario.json) | 10, 13~20 | 블록 6에서 3개를 옮겼는데 8개를 읽는 이유는? |
+| [trim_restart](file:///C:/Users/nei11/venv/venv/GC/results/recovery_scenarios_mvp/trim_restart/scenario.json) | 6~8, 12~13 | 0이 사라지는 순간과 옛 저장 위치가 지워지는 순간은 같은가? |
+
+각각 [[10 Payload Checkpoint와 재시작|저장 슬롯 선택]], [[06 GC 희생 블록과 복사 비용|고정 victim과 greedy의 차이]], [[04 TRIM과 무효화 이후의 복구|해제 후 재사용]]에서 해설한다. 이 결과는 명시적인 체크포인트와 재시작을 사용한다. 물리 전원 차단, 실제 NAND 지연, 제품 성능을 입증하지 않는다.
+
+### 한 테스트가 증명하는 범위
+
+- **구조**: [[01 L2P와 P2L 매핑 불변식|L2P/P2L 왕복]]이 맞아도 두 표가 함께 오래된 위치를 가리킬 수 있다.
+- **내용**: `write_page/read_page`로 재시작 전후의 실제 패턴을 비교한다. 관찰용 이벤트 목록은 영속적인 복구 로그가 아니다.
+- **요청**: [[13 요청 재시도와 중복 실행 방지|중복 실행 검사]]에서는 `request_id`와 장치 쓰기 수를 본다. 현재 payload 모드와 합쳐 한 번에 검증한 결과가 아니다.
+- **권한**: [[15 컨트롤러 소유권과 외부 펜싱|외부 펜싱]]은 이미지 내용이 정상이어도 이전 소유자의 변경을 차단하는 별도 조건이다.
 
 ## 공부 순서
 

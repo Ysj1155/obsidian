@@ -16,7 +16,7 @@ type: experiment-report
 status: completed
 domain: SSD FTL Validation
 created: 2026-07-28
-updated: 2026-07-28
+updated: 2026-12-18
 source: C:\Users\nei11\venv\venv\GC\docs\request_replay_mvp.md
 source_type: local-report
 reliability: deterministic-simulator
@@ -109,6 +109,14 @@ checkpoint PREPARE
 - selective tombstone과 bitmap을 사용해 gap을 보존하고, gap이 닫히면 floor로 collapse한다.
 - session rollover는 durable fence를 먼저 세워 old session의 write/ACK mutation을 차단한다.
 - concurrency test에서는 SACK generation CAS가 stale writer를 거부하고 refreshed writer만 merge한다.
+
+## 같은 LPN의 과거 요청이 다시 온다면
+
+[실제 회귀 테스트](file:///C:/Users/nei11/venv/venv/GC/tests/test_request_replay.py)에서 `session-rewrite:1`과 `:2`가 순서대로 LPN 0을 갱신한다. 재시작 뒤 1을 다시 보내면 1의 성공은 여전히 사실이다. 동시에 0의 최신 주소는 2가 쓴 위치여야 한다. 이 두 조건을 만족시키려면 **요청 이력 조회와 현재 주소 변경을 분리**해야 한다. `replayed`만 확인하지 말고 현재 매핑과 장치 쓰기 수가 전후에 같은지 본다.
+
+[선택 ACK 테스트](file:///C:/Users/nei11/venv/venv/GC/tests/test_request_selective_ack.py)에서는 1, 3, 4만 확인된 상태에서 3은 거절하고 2는 재전달한다. 둘 다 새 쓰기는 0건이므로 쓰기 수만 비교하면 응답을 잘못 준 오류를 놓친다. 즉 검증에는 응답 종류와 부작용 수가 모두 필요하다.
+
+[[13 요청 재시도와 중복 실행 방지|완료 기록과 ID 충돌]] → [[14 ACK와 요청 기록 회수|확인된 기록 회수]]. [[10 Payload Checkpoint와 재시작|AA → AA → CC]]는 페이지 바이트 모드의 별도 근거다. 이 프로젝트에서 두 검사를 하나의 종단 간 요청으로 실행했다고 설명하지 않는다.
 
 ## 해석
 

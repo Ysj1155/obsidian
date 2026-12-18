@@ -3,7 +3,6 @@ title: FTL
 aliases:
   - Flash Translation Layer
   - 플래시 변환 계층
-  - Flash Translation Table
 tags:
   - concept
   - ssd
@@ -12,7 +11,7 @@ type: concept
 status: growing
 domain: SSD FTL
 created: 2026-07-28
-updated: 2026-07-30
+updated: 2026-12-18
 related_projects:
   - ftl-gc-whitebox-lab
   - ssd-mini-lab
@@ -100,6 +99,20 @@ host TRIM LPN X
 | hybrid/log-block mapping | block mapping에 log/update block을 섞음 | metadata와 성능 사이 절충 | 구현 복잡도와 merge 비용 |
 
 현대 SSD의 실제 FTL은 제품별로 복잡하고 vendor-specific이다. 따라서 외부 fio 결과만 보고 특정 mapping 방식을 단정하면 안 된다.
+
+## 4 KiB 쓰기를 주소로 바꿔 보기
+
+FTL의 L은 Layer다. 변환 표는 이 계층이 사용하는 자료구조 중 하나다. 호스트 논리 블록이 512 B, FTL 관리 단위가 4 KiB라면 한 LPN에 LBA 8개가 들어간다. LBA 56부터 8개를 쓰면 `56 / 8 = 7`, 나머지 0이라 7번 한 단위에 맞는다. 같은 양을 60부터 쓰면 60~63은 7번 뒤쪽, 64~67은 8번 앞쪽이다.
+
+두 번째 요청에서 56~59와 68~71의 값은 보존해야 한다. 버퍼에 온전한 내용이 없고 기존 데이터가 유효하다면 옛 값을 읽어 합치는 경로가 필요할 수 있다. 미할당 범위나 이미 버퍼에 있는 범위는 다르다. 4 KiB 쓰기 한 번을 NAND program 한 번으로 환산할 수 없는 이유다. [Cosmos+ 요청 변환 코드](https://freshliver.github.io/ocp-fw/request__transform_8c_source.html)에서 호스트 요청을 slice로 나누는 지점과 비교하자. 예시 단위는 보드 사양이 아니다.
+
+### 같은 주소에서 세 가지 정답 찾기
+
+1. **실행 중**: [[01 L2P와 P2L 매핑 불변식|양방향 매핑]]과 [[02 Out-of-place Update와 덮어쓰기|공개 시점]]으로 지금 읽을 위치를 정한다.
+2. **재시작 후**: [[09 페이지 이동과 커밋 마커|이동 커밋]]과 [[10 Payload Checkpoint와 재시작|전체 이미지 선택]]으로 보호된 버전을 결정한다. RAM에서 한 번 읽혔다는 사실만으로는 부족하다.
+3. **재요청 시**: [[13 요청 재시도와 중복 실행 방지|이전 요청 결과]]를 다시 답할지, 새 쓰기를 실행할지 결정한다. 과거 요청이 성공했다는 사실은 그때의 물리 위치를 복원하라는 뜻이 아니다.
+
+[White-box 매핑 테스트](file:///C:/Users/nei11/venv/venv/GC/tests/test_ftl_mapping_lifecycle.py)는 같은 주소를 두 번 쓸 때의 정합성을 확인한다. [페이지 내용 테스트](file:///C:/Users/nei11/venv/venv/GC/tests/test_page_data.py)는 바이트 보존을 별도로 본다. 매핑 크기와 비용은 [[03 DFTL과 주소 변환 캐시|DFTL과 주소 캐시]]에서 다룬다.
 
 ## GC와의 관계
 

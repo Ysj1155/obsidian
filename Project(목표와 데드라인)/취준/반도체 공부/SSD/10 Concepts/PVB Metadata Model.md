@@ -15,7 +15,7 @@ type: concept
 status: growing
 domain: SSD FTL
 created: 2026-07-15
-updated: 2026-07-15
+updated: 2026-12-18
 source: C:\Users\nei11\venv\venv\GC\docs\lazy_gecko_lite.md
 source_type: local-report
 reliability: simplified-model
@@ -82,6 +82,14 @@ related_roles:
   - metadata IO cost
   - victim selection quality
   - [[Request Timing MVP]]
+
+## 후보를 읽기 전과 읽은 뒤를 나누는 실험
+
+[모델의 `_gate_pvb_window_candidates`](file:///C:/Users/nei11/venv/venv/GC/ssd_gc_lab/models.py)를 읽을 때 `candidates`와 `used_blocks`를 구분하자. 첫 집합은 이번에 보정할 수 있는 범위고 두 번째는 현재 최고점을 정하는 범위다. 창 안에서 4점이 최고여도 밖에 7점짜리 GOOD 블록이 있으면 7이 기준이 된다. 최소 pending 조건을 통과했다는 전제에서 보이는 값 3, pending 3인 후보는 margin 0이면 제외되고 1이면 들어온다.
+
+반면 [비용 점수 테스트](file:///C:/Users/nei11/venv/venv/GC/tests/test_pvb_greedy_policy.py)는 보정 결과를 이용해 어떤 victim을 선호할지를 묻는다. 보정 후 감점으로 선택을 바꿔도 이미 읽은 비용은 사라지지 않는다. 실험 표에는 보정 대상 수, 모델 읽기 비용, 선택된 블록의 유효 페이지 수, WAF를 나란히 둔다. OP와 입력 trace는 먼저 맞춘다.
+
+읽기 수는 줄었는데 WAF가 커졌다면 어떤 후보가 문턱에서 빠졌고 대신 고른 블록에서 몇 페이지를 더 복사했는지 추적한다. [[07 PVB와 지연 보정의 판단 경계|판단 경계 계산 예제]]와 [Dayan과 Bonnet의 논문](https://arxiv.org/abs/1504.01666)을 비교하되 프로젝트의 gate를 논문의 원형으로 소개하지 않는다.
 
 ## 검증 / 실무 관점
 

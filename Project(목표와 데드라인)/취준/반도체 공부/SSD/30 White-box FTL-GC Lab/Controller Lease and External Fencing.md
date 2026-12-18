@@ -17,7 +17,7 @@ type: experiment-report
 status: completed
 domain: SSD FTL Validation
 created: 2026-07-28
-updated: 2026-07-28
+updated: 2026-12-18
 source: C:\Users\nei11\venv\venv\GC\docs\external_fencing_anti_rollback_mvp.md
 source_type: local-report
 reliability: deterministic-simulator
@@ -136,6 +136,14 @@ local lease PREPARE
 | external COMMIT cut | external B/2 forces local roll-forward to B/2 |
 | local COMMIT cut | both B/2 states validate |
 | old whole image | controller A/1 image rejected against external B/2 |
+
+## 복원은 성공했는데 쓰기는 막아야 하는 사례
+
+시점 1의 정상 이미지가 A의 권한까지 담고 있다. 시점 2에 B가 인계받은 뒤 시점 1의 이미지로 전체 로컬 상태를 교체하면 내부 필드 간 비교는 모두 통과할 수 있다. [외부 펜싱 테스트](file:///C:/Users/nei11/venv/venv/GC/tests/test_external_fencing.py)의 `test_old_whole_controller_image_fails_against_external_high_water`는 로컬 이미지와 함께 되돌아가지 않는 기준이 왜 필요한지 보여준다.
+
+점검 순서는 다음과 같다. 먼저 [만료 테스트](file:///C:/Users/nei11/venv/venv/GC/tests/test_controller_lease_expiry.py)에서 의심 단계와 정확한 기한의 결정을 비교한다. 다음으로 외부 커밋은 끝났지만 로컬 인계 기록이 뒤처진 중단점을 본다. 마지막으로 정상 adapter를 거치지 않은 직접 변경도 막히는지 확인한다. 한 입구에서만 세대를 검사하면 다른 입구로 옛 작성자가 접근하는 경우를 놓친다.
+
+[[15 컨트롤러 소유권과 외부 펜싱|세대 비교 실험]]의 외부 기준은 독립적으로 유지된다는 가정이 필요하다. 하드웨어 단조 카운터나 분산 합의를 구현했다는 증거가 아니다.
 
 ## 해석
 

@@ -111,6 +111,21 @@ Bounded page mirror model은 protected LPN에 second copy를 둔다.
 - selective mirroring은 recoverability와 WAF 사이의 직접적인 knob가 된다.
 - mirror domain 자체도 실패하면 복구 evidence가 사라진다.
 
+## 재시작 시 복구 근거를 고르는 순서
+
+복구 로그에 rollback이라는 단어만 남기면 어느 대상을 되돌린 것인지 알 수 없다. 왼쪽을 먼저 고르고 해당 테스트의 실패 조건까지 읽는다.
+
+| 대상 | 결정 근거 | 하면 안 되는 처리 |
+|---|---|---|
+| 페이지 이동 | [마커와 원본 및 목적지 상태](file:///C:/Users/nei11/venv/venv/GC/tests/test_controller_recovery_atomicity.py) | 프로그램된 미확정 목적지를 곧바로 FREE 처리 |
+| 사용자 바이트 | [COMMIT, 슬롯, 세대, digest](file:///C:/Users/nei11/venv/venv/GC/tests/test_payload_checkpoint.py) | 최신 손상을 숨기려고 이전 내용을 성공으로 반환 |
+| 불량 블록 표 | [유효 사본과 매체 스캔](file:///C:/Users/nei11/venv/venv/GC/tests/test_pbbt_two_copy.py) | 옛 표에 없다는 이유로 퇴역 블록 재사용 |
+| 유효 데이터 손실 | [최신 내용의 생존 근거](file:///C:/Users/nei11/venv/venv/GC/tests/test_valid_data_failure_recovery.py) | 대체 여유 공간 확보를 데이터 복구로 계산 |
+
+예를 들어 "두 슬롯 중 최신이 깨졌다"는 조건만으로 답을 정할 수 없다. 불량 표는 이전 사본을 근거로 삼고 누락된 퇴역 정보를 다시 찾는 경로가 있다. 반면 사용자 바이트를 이전 세대로 되돌리면 이미 확정된 쓰기를 없앨 수 있다. **미확정 이미지가 남은 경우**와 **확정 이미지가 손상된 경우**도 다르다. 전자는 옛 커밋이 여전히 유효할 수 있지만 후자는 최신 약속을 지킬 수 있는지부터 따져야 한다.
+
+[[08 Checkpoint와 Journaling|저널과 기준점]] → [[09 페이지 이동과 커밋 마커|페이지 단위]] → [[10 Payload Checkpoint와 재시작|이미지 단위]] → [[11 PBBT 두 사본과 Torn Write|PBBT 사본]] → [[12 유효 페이지 손실과 미러 복구|미러와 데이터 손실]].
+
 ## 해석
 
 - 결과가 보여주는 것:

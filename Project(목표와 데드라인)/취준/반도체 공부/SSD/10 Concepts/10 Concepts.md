@@ -56,6 +56,12 @@ updated: 2026-12-18
 - 성능 해석: [[Storage Performance Metrics]]
 - 상태 관찰: [[SSD Telemetry]]
 
+## FTL에서 복구까지
+
+[[10 Concepts/FTL|FTL]] → [[01 L2P와 P2L 매핑 불변식|매핑 불변식]] → [[06 GC 희생 블록과 복사 비용|GC 비용]] → [[10 Payload Checkpoint와 재시작|재시작 후 바이트 대조]] → [[SSD 펌웨어 입문 - 4 KiB 쓰기 한 건 따라가기#FTL과 복구|FTL과 복구 15편 목차]]
+
+읽을 때는 지금 읽을 주소, 재부팅 뒤 살아남을 내용, 다시 실행해도 되는 요청을 각각 구분한다.
+
 ## White-box FTL/GC 흐름
 
 - [[FTL]]

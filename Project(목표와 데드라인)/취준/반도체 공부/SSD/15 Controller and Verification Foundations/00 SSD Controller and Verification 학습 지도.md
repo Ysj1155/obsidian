@@ -92,6 +92,15 @@ NVMe over PCIe에서 host가 memory의 Submission Queue에 command를 쓰고 doo
 - FTL-GC의 물리 제약을 확인하려면 [[04 NAND Page와 Block 및 OOB|Page와 Block 및 OOB]] → [[07 NAND Program과 ISPP 및 기록 순서|Program과 ISPP]] → [[08 NAND Erase와 PE Cycle 및 블록 회수|Erase와 P/E Cycle]] → [[13 Bad Block과 BBT 및 대체 블록|Bad Block과 BBT]] 순서로 읽는다.
 - 느린 읽기의 원인을 검토하려면 [[06 NAND Read와 감지 및 데이터 전송|NAND Read]] → [[09 NAND Retention과 데이터 보존|Retention]] → [[10 Read Disturb와 Program Interference|Read Disturb와 Program Interference]] → [[ECC]] → [[12 Read Retry와 NAND 지연 꼬리|Read Retry]] 순서로 본다.
 
+### SSD 펌웨어와 FTL 및 복구
+
+[[SSD 펌웨어 입문 - 4 KiB 쓰기 한 건 따라가기#FTL과 복구|FTL과 복구 15편 목차]] · [[SSD FTL-GC White-box Validation Lab|프로젝트 결과로 출발]]
+
+- **주소 추적**: [[01 L2P와 P2L 매핑 불변식|매핑 왕복]] → [[02 Out-of-place Update와 덮어쓰기|덮어쓰기]] → [[03 DFTL과 주소 변환 캐시|주소 캐시]] → [[04 TRIM과 무효화 이후의 복구|TRIM]]. 마지막에는 표에서 사라진 주소와 NAND에서 지운 위치를 구별한다.
+- **회수 비용**: [[05 OP와 GC 예비 공간|예비 공간]] → [[06 GC 희생 블록과 복사 비용|복사 비용]] → [[07 PVB와 지연 보정의 판단 경계|PVB 보정]]. 선택 비용과 옮긴 페이지 수를 따로 센다.
+- **장애 분석**: [[08 Checkpoint와 Journaling|기준점]] → [[09 페이지 이동과 커밋 마커|이동 마커]] → [[10 Payload Checkpoint와 재시작|내용 복원]] → [[11 PBBT 두 사본과 Torn Write|불량 표]] → [[12 유효 페이지 손실과 미러 복구|미러]]. 복원한 바이트를 읽어도 되는 근거를 말해 본다.
+- **프로젝트 확장**: [[13 요청 재시도와 중복 실행 방지|재시도]] → [[14 ACK와 요청 기록 회수|기록 회수]] → [[15 컨트롤러 소유권과 외부 펜싱|소유권]]. 중복 실행과 권한 없는 쓰기는 서로 다른 오류다.
+
 ### Phase 1: 상태와 흐름 제어
 
 1. [[01 FSM과 SSD 상태 전이]]

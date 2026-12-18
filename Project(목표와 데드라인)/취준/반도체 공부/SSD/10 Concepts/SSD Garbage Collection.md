@@ -14,7 +14,7 @@ type: concept
 status: growing
 domain: SSD FTL
 created: 2026-02-21
-updated: 2026-07-15
+updated: 2026-12-18
 source:
 source_type:
 reliability:
@@ -84,6 +84,20 @@ related_roles:
   - [[GC Pause]]
   - [[p99 latency]]
   - [[SSD QoS]]
+
+## White-box에서 GC가 성공했다는 말의 세 가지 뜻
+
+[gc_restart 원본](file:///C:/Users/nei11/venv/venv/GC/results/recovery_scenarios_mvp/gc_restart/scenario.json)의 10단계에서 LPN 1이 들어 있는 블록 6을 고정한다. LPN 0은 이미 다른 위치의 AA로 바뀌었으므로 이 블록의 옛 00은 옮기지 않는다. 유효한 세 페이지를 옮기고 원래 네 칸을 지우면 순여유는 한 칸이다.
+
+| 확인 대상 | 볼 것 | 통과해도 남는 질문 |
+|---|---|---|
+| 공간 | 빈 칸 증가와 이동량 | 엉뚱한 버전을 옮긴 것은 아닌가? |
+| 구조 | 이동 수와 remap 수, 정방향과 역방향 일치 | 두 표가 함께 잘못된 값이면? |
+| 내용 | 재시작 후 0은 AA, 1~7은 01~07 | 이동 도중 멈춰도 안전한가? |
+
+특히 0을 읽는 검사가 중요하다. 이동한 1~3만 맞아도 과거 0을 함께 되살렸을 수 있다. [Cosmos+ GC](https://freshliver.github.io/ocp-fw/garbage__collection_8c_source.html)의 역방향 조회 뒤 현재 매핑을 다시 비교하는 이유와 연결된다.
+
+[[05 OP와 GC 예비 공간|호스트 할당이 멈추는 이유]] → [[06 GC 희생 블록과 복사 비용|회수 주기와 WAF 분모]] → [[09 페이지 이동과 커밋 마커|복사 도중 정지한 경우]]. 이 시나리오는 **GC가 끝난 뒤**의 재시작이며 중간 중단은 별도 마커 테스트에서 확인한다.
 
 ## 검증 / 실무 관점
 

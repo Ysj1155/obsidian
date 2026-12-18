@@ -257,6 +257,29 @@ ONFI 규격 PDF가 열리지 않을 때는 [Parameter Page 필드](https://codeb
 - [[SSD Wear Leveling]]은 마모 분산, [[Write Amplification Factor|WAF]]는 호스트 쓰기량 대비 NAND 쓰기량, [[SSD QoS]]는 지연시간 등 서비스 수준을 평가하는 관점이다.
 - **Checkpoint**는 복구의 기준 상태를 저장한다. **Journaling**은 변경 기록을 남겨 중단 뒤 일관된 상태를 찾도록 돕는다. [[Durable Request Replay]]에서는 완료 응답까지 잃어버렸을 때 같은 요청을 다시 보내는 문제도 다룬다.
 
+**프로젝트로 시작하기**: [[10 Payload Checkpoint와 재시작|10편의 AA → AA → CC]]를 먼저 읽고 어느 파일이 바뀌었을 때 답이 달라지는지 찾아보자. 주소가 낯설면 01~04, 공간 회수가 궁금하면 05~07, 전원 차단은 08~12, 재시도 및 소유권은 13~15로 이어진다.
+
+| 심화 노트 | 읽으면서 풀 문제 |
+|---|---|
+| [[01 L2P와 P2L 매핑 불변식\|01 Mapping Invariants]] | 읽기는 성공하는데 GC를 돌리면 데이터가 사라질 수 있을까? |
+| [[02 Out-of-place Update와 덮어쓰기\|02 Out-of-place Update]] | 새 페이지를 썼다는 말과 새 페이지를 읽을 수 있다는 말은 왜 다를까? |
+| [[03 DFTL과 주소 변환 캐시\|03 Translation Cache]] | 데이터를 읽기 전에 주소부터 읽어야 할 때는 언제일까? |
+| [[04 TRIM과 무효화 이후의 복구\|04 Deallocation Recovery]] | TRIM 후 재시작했을 때 옛 바이트가 남아 있어도 정답일 수 있을까? |
+| [[05 OP와 GC 예비 공간\|05 GC Reserve]] | 빈 페이지가 8개인데 왜 쓰기를 거부할까? |
+| [[06 GC 희생 블록과 복사 비용\|06 Victim Selection]] | 네 페이지짜리 블록 하나를 지우면 정말 네 페이지가 늘어날까? |
+| [[07 PVB와 지연 보정의 판단 경계\|07 PVB Decision Boundary]] | 어떤 블록을 더 조사해야 GC의 선택이 바뀔까? |
+| [[08 Checkpoint와 Journaling\|08 FTL Checkpoint and Journal]] | 재부팅 때 매핑 테이블을 처음부터 읽지 않으려면 무엇을 남겨야 할까? |
+| [[09 페이지 이동과 커밋 마커\|09 Relocation Commit Marker]] | 원본과 복사본이 모두 읽힌다면 어느 쪽을 살릴까? |
+| [[10 Payload Checkpoint와 재시작\|10 Payload Checkpoint Recovery]] | 같은 주소에 AA, BB, CC를 썼는데 재시작 후에는 왜 AA, AA, CC일까? |
+| [[11 PBBT 두 사본과 Torn Write\|11 PBBT Torn Write]] | 이전 표로 돌아가면 이미 퇴역한 블록까지 다시 쓰지 않을까? |
+| [[12 유효 페이지 손실과 미러 복구\|12 Mirror Recovery]] | 고장 난 블록을 교체하면 그 안의 최신 데이터도 돌아올까? |
+| [[13 요청 재시도와 중복 실행 방지\|13 Request Deduplication]] | 이미 덮어쓴 주소에 과거 요청이 다시 오면 어떻게 답할까? |
+| [[14 ACK와 요청 기록 회수\|14 Replay Ledger Reclamation]] | 완료 기록을 지운 다음에도 옛 요청을 구별할 수 있을까? |
+| [[15 컨트롤러 소유권과 외부 펜싱\|15 Controller Ownership]] | 내용도 체크섬도 맞는 과거 이미지를 왜 거부해야 할까? |
+
+> [!note] 근거를 구별해서 읽기
+> Cosmos+는 공개 SSD 펌웨어, SCFTL은 연구용 펌웨어, SPDK는 소프트웨어 FTL이다. [[SSD FTL-GC White-box Validation Lab]]의 로컬 링크는 이 PC의 GC 프로젝트 코드와 저장 결과를 연다. 각 편의 짧은 C11 예제는 원리를 분리한 학습용 모델이다. 13~15편은 NVMe 명령 처리 자체가 보장하지 않는 추가 계약을 다룬다.
+
 ### 디버깅
 
 **Breakpoint**로 코드 위치에서 멈추고 **watchpoint**로 값이 바뀌는 순간을 찾는다. **Call stack**으로 호출 경로를 추적하고, 실행이 이미 종료됐다면 **core dump**에 남은 상태를 살핀다. 실제 보드에서는 지원되는 경우 **JTAG**로 디버거를 연결할 수 있다. **Assert**로 지켜야 할 조건을 검사하고, **watchdog timer**로 정해진 시간 안에 갱신 신호가 오지 않을 때 복구 동작을 유도한다.
