@@ -207,6 +207,7 @@
   },
   "active": "cae8e9aef05c0e41",
   "lastOpenFiles": [
+    "Project(목표와 데드라인)/취준/반도체 공부/SSD/15 Controller and Verification Foundations/FTL과 복구",
     "Project(목표와 데드라인)/취준/반도체 공부/SSD/15 Controller and Verification Foundations/NAND Flash/13 Bad Block과 BBT 및 대체 블록.md",
     "Project(목표와 데드라인)/취준/반도체 공부/SSD/15 Controller and Verification Foundations/NAND Flash/12 Read Retry와 NAND 지연 꼬리.md",
     "Project(목표와 데드라인)/취준/반도체 공부/SSD/15 Controller and Verification Foundations/NAND Flash/11 LDPC와 Hard Soft Decoding.md",
@@ -233,7 +234,6 @@
     "Project(목표와 데드라인)/취준/반도체 공부/SSD/15 Controller and Verification Foundations/NVMe와 PCIe/08 PRP와 페이지 경계 및 PRP List.md",
     "Project(목표와 데드라인)/취준/반도체 공부/SSD/15 Controller and Verification Foundations/NVMe와 PCIe/07 Doorbell과 원형 큐의 공개 순서.md",
     "Project(목표와 데드라인)/취준/반도체 공부/SSD/15 Controller and Verification Foundations/NVMe와 PCIe/06 NVMe SQE와 Read Write 명령 해독.md",
-    "Project(목표와 데드라인)/취준/반도체 공부/SSD/15 Controller and Verification Foundations/NVMe와 PCIe/05 IO SQ와 CQ 생성 및 Queue Depth.md",
     "Project(목표와 데드라인)/취준/반도체 공부/SSD/15 Controller and Verification Foundations/NVMe와 PCIe",
     "Project(목표와 데드라인)/취준/반도체 공부/SSD/15 Controller and Verification Foundations/운영체제와 RTOS",
     "Project(목표와 데드라인)/취준/반도체 공부/SSD/15 Controller and Verification Foundations/컴퓨터 구조",
