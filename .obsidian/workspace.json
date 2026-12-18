@@ -14,7 +14,7 @@
               "type": "markdown",
               "state": {
                 "file": "Project(목표와 데드라인)/취준/반도체 공부/SSD/10 Concepts/SSD 기본 원리와 구조.md",
-                "mode": "source",
+                "mode": "preview",
                 "source": false,
                 "backlinks": false
               },
@@ -91,7 +91,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 200
+    "width": 200,
+    "collapsed": true
   },
   "right": {
     "id": "566ea4904b6eaf58",
