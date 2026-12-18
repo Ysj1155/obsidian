@@ -91,8 +91,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 200,
-    "collapsed": true
+    "width": 200
   },
   "right": {
     "id": "566ea4904b6eaf58",
@@ -208,6 +207,8 @@
   },
   "active": "b6cb1e03978c67ad",
   "lastOpenFiles": [
+    "Area(꾸준히 신경쓸거)/C/C.md",
+    "Project(목표와 데드라인)/취준/반도체 공부/SSD/10 Concepts/SSD 기본 원리와 구조.md",
     "Project(목표와 데드라인)/취준/반도체 공부/SSD/00 Hub/SSD FTL-GC White-box Validation Lab.md",
     "Project(목표와 데드라인)/취준/반도체 공부/SSD/10 Concepts/DRAM.md",
     "Project(목표와 데드라인)/취준/반도체 공부/SSD/15 Controller and Verification Foundations/디버깅/12 가상 시간 Trace로 매핑 지연 디버깅.md",
@@ -233,8 +234,6 @@
     "Project(목표와 데드라인)/취준/반도체 공부/SSD/15 Controller and Verification Foundations/FTL과 복구/08 Checkpoint와 Journaling.md",
     "Project(목표와 데드라인)/취준/반도체 공부/SSD/15 Controller and Verification Foundations/FTL과 복구/07 PVB와 지연 보정의 판단 경계.md",
     "Project(목표와 데드라인)/취준/반도체 공부/SSD/15 Controller and Verification Foundations/FTL과 복구/06 GC 희생 블록과 복사 비용.md",
-    "Project(목표와 데드라인)/취준/반도체 공부/SSD/15 Controller and Verification Foundations/FTL과 복구/05 OP와 GC 예비 공간.md",
-    "Project(목표와 데드라인)/취준/반도체 공부/SSD/15 Controller and Verification Foundations/FTL과 복구/04 TRIM과 무효화 이후의 복구.md",
     "Project(목표와 데드라인)/취준/반도체 공부/SSD/15 Controller and Verification Foundations/FTL과 복구",
     "Project(목표와 데드라인)/취준/반도체 공부/SSD/15 Controller and Verification Foundations/NAND Flash",
     "Project(목표와 데드라인)/취준/반도체 공부/SSD/15 Controller and Verification Foundations/NVMe와 PCIe",
