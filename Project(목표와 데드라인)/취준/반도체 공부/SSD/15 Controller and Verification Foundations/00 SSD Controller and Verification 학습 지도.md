@@ -64,6 +64,11 @@ NVMe over PCIe에서 host가 memory의 Submission Queue에 command를 쓰고 doo
 
 ## 학습 순서
 
+### SSD 펌웨어와 C 언어
+
+- [[SSD 펌웨어 입문 - 4 KiB 쓰기 한 건 따라가기#C 언어|C 언어 심화 8편 목차]]에서 주제별로 찾아본다.
+- 처음에는 [[01 Pointer와 요청 객체의 수명]]에서 요청 한 건을 따라간다. 마지막 [[08 Memory Pool과 요청 슬롯 관리]]에서 뒤늦게 온 완료가 새 요청을 건드리지 못하게 하는 방법을 확인한다.
+
 ### Phase 1: 상태와 흐름 제어
 
 1. [[01 FSM과 SSD 상태 전이]]
