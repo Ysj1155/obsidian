@@ -116,6 +116,21 @@ related_roles:
 - **요청**: [[13 요청 재시도와 중복 실행 방지|중복 실행 검사]]에서는 `request_id`와 장치 쓰기 수를 본다. 현재 payload 모드와 합쳐 한 번에 검증한 결과가 아니다.
 - **권한**: [[15 컨트롤러 소유권과 외부 펜싱|외부 펜싱]]은 이미지 내용이 정상이어도 이전 소유자의 변경을 차단하는 별도 조건이다.
 
+## 디버깅 실습으로 다시 읽기
+
+[[SSD 펌웨어 입문 - 4 KiB 쓰기 한 건 따라가기#디버깅|디버깅 12편 목차]] · 프로젝트를 다시 실행하지 않아도 아래 파일에서 관찰 사실과 코드의 판정을 대조할 수 있다.
+
+| 저장 기록 또는 테스트 | 먼저 볼 값 | 따라갈 노트 |
+|---|---|---|
+| [program_mapping_boundary](file:///C:/Users/nei11/venv/venv/GC/results/parallel_nand_mvp/program_mapping_boundary.json) | middle과 final의 clock_us, mapping, bytes | [[12 가상 시간 Trace로 매핑 지연 디버깅\|425 µs에 옛 값이 보이는 이유]] |
+| [capacity_fail_closed](file:///C:/Users/nei11/venv/venv/GC/results/parallel_nand_mvp/capacity_fail_closed.json) | error.request_id, requests, 마지막 request_complete | [[10 Core Dump와 장애 사후 분석\|완료한 2번과 대기 중인 3번]] |
+| [Metadata Ordering Fault Probe](file:///C:/Users/nei11/venv/venv/GC/results/metadata_ordering_fault_probe/metadata_ordering_fault_probe.md) | Clean, Detected, Pass를 별도 열로 읽기 | [[09 Fault Injection과 음성 대조군\|정상 4건과 주입 11건]] |
+| [Observation 테스트](file:///C:/Users/nei11/venv/venv/GC/tests/test_observation.py) | last_sequence, dropped_events, request_count | [[07 로그와 이벤트 Trace 및 유실 판독\|기록이 없어도 실행된 경우]] |
+
+**같은 BB라도 질문이 다르다.** 병렬 모델의 `map_commit`은 실행 중의 매핑 권한이 바뀌는 사건이다. `overwrite_restart`의 `commit.json`은 재시작할 때 채택할 이미지의 근거다. 전자의 정상 완료를 후자의 영속성 증거로 사용하지 않는다.
+
+한 사례를 설명할 때는 “어디서 무엇을 봤는가 → 어떤 가설이 가능한가 → 어떤 필드나 검사로 하나를 기각했는가 → 아직 모르는 것은 무엇인가” 순으로 적는다.
+
 ## 공부 순서
 
 1. [[SSD Garbage Collection]]

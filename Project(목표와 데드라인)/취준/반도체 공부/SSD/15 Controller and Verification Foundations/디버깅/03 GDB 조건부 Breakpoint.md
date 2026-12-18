@@ -21,7 +21,7 @@ source_type: technical-documentation-and-firmware
 
 [[02 ELF와 디버그 심볼 및 최적화|이전 · Debug Symbols]]  ·  [[SSD 펌웨어 입문 - 4 KiB 쓰기 한 건 따라가기#디버깅|디버깅 목차]]  ·  [[04 Watchpoint와 매핑 변경 추적|다음 · Data Watchpoint]]
 
-> [!question] 수천 번 호출되는 함수에서 두 번째 덮어쓰기만 멈출 수 있을까?
+> [!question] 수천 번 호출되는 함수에서 LPN 7의 첫 덮어쓰기 직전에만 멈출 수 있을까?
 
 ## 실행 위치와 정지 조건을 분리한다
 
