@@ -76,7 +76,7 @@ Python에서 매핑을 갱신하는 한 줄을 C로 옮겼다고 생각하자. �
 
 ## 출처와 읽을 곳
 
-- [Cosmos+ OpenSSD 2017 Tutorial](https://raw.githubusercontent.com/Cosmos-OpenSSD/Cosmos-plus-OpenSSD/master/doc/Cosmos%2B%20OpenSSD%202017%20Tutorial.pdf#page=29) Internal System Overview에서 PS, PL, DDR3 연결 경로를 본다.
+- [Cosmos+ OpenSSD 2017 Tutorial](https://raw.githubusercontent.com/Cosmos-OpenSSD/Cosmos-plus-OpenSSD/master/doc/Cosmos%2B%20OpenSSD%202017%20Tutorial.pdf#page=30) 30쪽 Internal System Overview에서 PS, PL, DDR3 연결 경로를 본다.
 - [Arm · AAPCS32](https://github.com/ARM-software/abi-aa/blob/main/aapcs32/aapcs32.rst) Core registers와 Parameter Passing 절을 읽는다.
 - [Cosmos+ · nvme_main.c](https://freshliver.github.io/ocp-fw/nvme__main_8c_source.html) 실행 상태에서 명령을 가져오는 분기를 찾는다.
 - [Cosmos+ · request_transform.c](https://freshliver.github.io/ocp-fw/request__transform_8c_source.html) `IssueNvmeDmaReq`가 하드웨어에 넘길 값을 준비하는 부분이다.
