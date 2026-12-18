@@ -12,7 +12,7 @@ type: hub
 status: growing
 domain: SSD
 created: 2026-02-21
-updated: 2026-08-04
+updated: 2026-12-18
 related_projects:
   - ssd-mini-lab
   - ftl-gc-whitebox-lab
@@ -58,6 +58,7 @@ SSD를 구조, 성능, 제품 검증, FTL/GC 내부 모델 관점으로 연결�
 
 ## Controller와 Verification 기초
 
+- [[SSD 펌웨어 입문 - 4 KiB 쓰기 한 건 따라가기]]에서 DMA 방향, 완료 알림, GC와 호스트 쓰기가 엇갈리는 상황을 먼저 살펴본다.
 - [[00 SSD Controller and Verification 학습 지도]]
   - 일반 CS 전체가 아니라 SSD controller에서 요청이 이동하고 대기하고 실패하는 과정을 이해하기 위한 digital system/verification branch.
   - 현재 시작 노트: [[01 FSM과 SSD 상태 전이]], [[02 Valid Ready Handshake와 Backpressure]]

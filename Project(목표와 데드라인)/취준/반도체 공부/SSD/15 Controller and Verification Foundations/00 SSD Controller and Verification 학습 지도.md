@@ -14,7 +14,7 @@ type: index
 status: growing
 domain: SSD Controller Validation
 created: 2026-08-04
-updated: 2026-08-04
+updated: 2026-12-18
 source_type: official-spec-and-vendor-guide
 reliability: source-checked-learning-note
 related_projects:
@@ -28,6 +28,9 @@ related_roles:
 ---
 
 # SSD Controller and Verification 학습 지도
+
+> [!tip] 펌웨어부터 공부한다면
+> [[SSD 펌웨어 입문 - 4 KiB 쓰기 한 건 따라가기]]를 먼저 읽자. DMA가 끝난 순간과 호스트가 성공을 확인한 순간 사이에 어떤 일이 남아 있는지 생각하며 아래 지도를 따라간다.
 
 ## 이 branch의 목적
 
