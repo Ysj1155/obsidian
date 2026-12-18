@@ -64,7 +64,7 @@ related_roles:
 
 ## 무엇과 헷갈리기 쉬운가
 
-- [[SSD Trim]] 와의 차이:
+- [[TRIM]]과의 차이:
   - TRIM은 host가 더 이상 필요 없는 logical block을 SSD에 알려주는 명령이고, GC는 SSD 내부에서 실제 block erase와 free block 회수를 수행하는 동작이다.
 - [[SSD Wear Leveling]] 와의 차이:
   - GC는 공간 회수 중심이고, Wear Leveling은 erase count를 균등하게 만드는 수명 관리 중심이다. 실제 정책에서는 둘의 목적이 충돌할 수 있다.
@@ -77,7 +77,7 @@ related_roles:
 - 상위 개념:
   - [[FTL]]
 - 인접 개념:
-  - [[SSD Trim]]
+  - [[TRIM]]
   - [[SSD Wear Leveling]]
   - [[Write Amplification Factor]]
 - 결과적으로 연결되는 것:

@@ -73,7 +73,7 @@ related_roles:
   - [[SSD Garbage Collection]]
 - 인접 개념:
   - [[SSD Wear Leveling]]
-  - [[SSD Trim]]
+  - [[TRIM]]
   - [[GC Pause]]
 - 결과적으로 연결되는 것:
   - endurance

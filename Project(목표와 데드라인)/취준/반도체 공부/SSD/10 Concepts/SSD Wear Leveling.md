@@ -80,7 +80,7 @@ related_roles:
 
 - [[SSD Garbage Collection]] 와의 차이:
   - GC는 free block 회수, Wear Leveling은 erase count 분산이 핵심 목적이다.
-- [[SSD Trim]] 와의 차이:
+- [[TRIM]]과의 차이:
   - TRIM은 invalidation 정보를 전달하는 host command이고, Wear Leveling은 device 내부 수명 관리 정책이다.
 - 자주 하는 오해:
   - wear_std가 낮다고 항상 좋은 정책이라고 말하면 안 된다. WAF, moved valid pages, QoS 비용도 함께 봐야 한다.
