@@ -14,6 +14,7 @@ tags:
 type: concept
 domain: Memory and Storage Reliability
 created: 2026-11-27
+updated: 2026-12-18
 ---
 
 # ECC
@@ -116,6 +117,24 @@ NAND는 셀의 문턱전압 구간을 보고 비트를 판독한다. P/E 사이�
 - **Hard decision**은 각 비트를 우선 0 또는 1로 판정해 디코더에 넘긴다. **Soft information**은 그 판정이 얼마나 확실한지도 제공한다. NAND를 기준 전압을 바꿔 다시 읽으면 경계에 가까운 셀과 멀리 떨어진 셀을 더 잘 구분할 수 있다. [Cai 외, SSD의 오류 특성 및 복구](https://arxiv.org/abs/1706.08642)
 
 학습용 읽기 경로는 `기본 감지 → 복호화 → 필요시 추가 감지·반복 복호화 → 제품별 복구 또는 실패 보고`다. 빠른 경로에서는 첫 감지와 복호화로 끝난다. 일부 요청에만 추가 감지가 들어가면 평균과 tail이 다르게 움직일 수 있다. fio p99만으로 그 원인을 특정하려면 재시도·복호화 통계가 추가로 필요하다. [[p99 latency]]
+
+### 펌웨어는 평균 오류만 보고 판단할 수 있을까?
+
+16 KiB 페이지를 설명용 검사 단위 넷으로 나눈다. 각 단위에서 보고된 오류 수가 A는 `[3, 3, 3, 3]`, B는 `[0, 0, 0, 12]`다. 둘 다 합계 12, 평균 3이다. 하지만 경고 임계값을 8로 둔 모형에서는 B의 마지막 조각만 경고 대상이다. 다른 조각의 여유를 모아 한 조각의 복호에 쓸 수 있다고 가정하면 안 된다.
+
+[Cosmos+ CheckEccErrorInfo](https://freshliver.github.io/ocp-fw/request__schedule_8c_source.html) 1321~1340행은 실제 사례다. `V2FCrcValid`를 검사하고, 경고 옵션이 켜져 있으면 `V2FWorstChunkErrorCount`가 `BIT_ERROR_THRESHOLD_PER_CHUNK`보다 큰지 비교한다. 해당 버전에서 `V2FPageDecodeSuccess` 줄은 주석이다. 코드의 분기는 다음처럼 읽는다.
+
+| 관찰 | 반환 | 여기서 확정할 수 없는 것 |
+|---|---|---|
+| CRC 판정 불통과 | FAIL | 오류의 물리 원인이 무엇인지 |
+| CRC 통과, 경고 활성, 최악 조각이 임계값 초과 | WARNING | 이미 사용자 데이터가 유실됐는지 |
+| CRC 통과, 위 경고 조건 불충족 | PASS | 정정한 비트가 0인지, 원래 LBA가 맞는지 |
+
+위에서 사용한 8은 예시이며 복호기의 정정 한계가 아니다. 구현의 chunk가 실제 ECC codeword와 정확히 일치하는지도 하드웨어 형식을 확인한다. 특히 LDPC는 같은 오류 수라도 위치와 신뢰도, 반복 예산에 따라 결과가 달라질 수 있다.
+
+### 오류가 생긴 단계에서 호스트가 본 지연까지
+
+[[09 NAND Retention과 데이터 보존|Retention]]이나 [[10 Read Disturb와 Program Interference|Read Disturb와 Program Interference]]로 판정 분포가 달라졌다면, [[11 LDPC와 Hard Soft Decoding|디코더에 들어오는 정보]]와 [[12 Read Retry와 NAND 지연 꼬리|배열을 다시 감지한 횟수]]를 구분한다. 디코더가 반복 계산하느라 늦은 경우와 NAND 채널을 다시 사용해 늦은 경우는 다른 작업의 대기 시간에도 다른 영향을 준다. 동일한 요청 키로 감지 발행, 전송, 복호 결과, 재시도, 최종 완료를 연결한다.
 
 ### 오류율의 분모 확인하기
 

@@ -225,6 +225,29 @@ DMA(Direct Memory Access)는 CPU가 데이터를 한 단어씩 복사하는 일�
 - **P/E cycle**은 프로그램과 지우기 반복을 세는 단위다. **Retention**은 시간이 지나도 데이터를 유지하는 성질이다. 반복 읽기나 쓰기가 주변 셀에 영향을 주는 현상을 각각 **read disturb**, **program disturb**라 한다.
 - [[ECC]]는 오류를 검출하고 능력 범위 안에서 정정한다. **LDPC**는 ECC에 쓰이는 부호 계열이다. 읽기가 어려우면 읽기 기준 전압 등을 바꿔 **read retry**를 시도할 수 있다. 사용에서 제외하는 불량 블록은 [[FTL Metadata Recovery and Bad Block Handling|bad block 관리]]에서 다룬다.
 
+**NAND Flash 심화 13편** · [[NAND Flash와 NOR Flash의 차이]]에서 전기적 구조를 보고, [[SSD 기본 원리와 구조]]에서 앞서 해독한 LBA 200~207의 4 KiB 요청을 NAND까지 따라간다.
+
+| 노트 | 읽고 설명할 질문 |
+|---|---|
+| [[01 NAND Cell과 문턱전압 및 3D 구조\|01 Cell과 문턱전압]] | 전원이 꺼진 뒤 어떤 물리량을 다시 읽을까? |
+| [[02 SLC MLC TLC QLC와 pSLC 캐시\|02 SLC부터 QLC까지]] | 쓰기 속도가 꺾인 위치가 캐시 크기일까? |
+| [[03 NAND Channel과 Die 및 Plane 병렬성\|03 Channel과 Die 및 Plane]] | 칩을 두 배로 늘리면 대역폭도 두 배일까? |
+| [[04 NAND Page와 Block 및 OOB\|04 Page와 Block 및 OOB]] | 4 KiB 한 건이 왜 내부 요청 둘로 갈라질까? |
+| [[05 ONFI와 NAND 명령 및 주소 사이클\|05 ONFI와 주소]] | 펌웨어가 처음 만난 NAND의 구조를 어떻게 알까? |
+| [[06 NAND Read와 감지 및 데이터 전송\|06 NAND Read]] | NAND가 Ready인데 호스트는 왜 아직 기다릴까? |
+| [[07 NAND Program과 ISPP 및 기록 순서\|07 Program과 ISPP]] | 새 데이터를 쓸 때 왜 이전 페이지를 그대로 고치지 않을까? |
+| [[08 NAND Erase와 PE Cycle 및 블록 회수\|08 Erase와 P/E Cycle]] | 소거 횟수가 증가했다면 실제 소거도 성공했을까? |
+| [[09 NAND Retention과 데이터 보존\|09 Retention]] | 읽지 않고 둔 데이터에서도 왜 오류가 늘까? |
+| [[10 Read Disturb와 Program Interference\|10 Read Disturb와 Program Interference]] | 반복해서 읽지 않은 페이지가 왜 영향을 받을까? |
+| [[11 LDPC와 Hard Soft Decoding\|11 LDPC]] | 같은 비트 판정인데 신뢰도가 왜 필요할까? |
+| [[12 Read Retry와 NAND 지연 꼬리\|12 Read Retry]] | 재시도가 일부 요청에만 생기면 p99는 어떻게 될까? |
+| [[13 Bad Block과 BBT 및 대체 블록\|13 Bad Block과 BBT]] | 불량 블록을 교체하면 데이터도 복구될까? |
+
+> [!example]- 규격과 실제 코드에서 찾아볼 곳
+> [ONFI 5.1](https://onfi.org/files/onfi_5_1_final_1%2C-d-%2C0%20%281%29.pdf)의 host는 NAND에 명령을 내리는 쪽이다. [Cosmos+ IssueNandReq](https://freshliver.github.io/ocp-fw/request__schedule_8c_source.html)에서는 프로그램과 소거를 발행하는 줄, [요청 변환](https://freshliver.github.io/ocp-fw/request__transform_8c_source.html)에서는 발행을 허용하는 조건을 찾는다. ONFI 규칙, Toggle 인터페이스를 다루는 공개 보드 코드, 특정 NAND를 측정한 논문은 각각 적용 범위가 다르다.
+>
+> 각 편의 C11 코드는 `gcc -std=c11 -Wall -Wextra example.c -o example`과 `./example`로 실행한다. 예시 수치는 원리를 비교하기 위한 모형이며 장치에 프로그램이나 소거 명령을 보내지 않는다.
+
 ### FTL과 복구
 
 - **L2P**는 논리 주소에서 현재 물리 위치를 찾는다. **P2L**은 물리 위치에서 관련 논리 주소를 찾는다. GC는 옮길 페이지가 지금도 유효한지 확인해야 한다.

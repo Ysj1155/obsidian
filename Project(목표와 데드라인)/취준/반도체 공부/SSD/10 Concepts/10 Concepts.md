@@ -9,7 +9,7 @@ type: index
 status: seed
 domain: SSD
 created: 2026-07-30
-updated: 2026-07-30
+updated: 2026-12-18
 ---
 
 # 10 Concepts
@@ -30,6 +30,11 @@ updated: 2026-07-30
 8. [[Write Amplification Factor]]
 9. [[SSD QoS]]
 10. [[p99 latency]]
+
+## NAND Flash 학습 흐름
+
+- [[NAND Flash와 NOR Flash의 차이]] → [[SSD 기본 원리와 구조]] → [[SSD 펌웨어 입문 - 4 KiB 쓰기 한 건 따라가기#NAND Flash|NAND Flash 심화 13편]]
+- 셀에서 생긴 오류는 [[ECC]], 재배치 비용은 [[SSD Wear Leveling]], 복구 가능한 범위는 [[FTL Metadata Recovery and Bad Block Handling]]에서 확인한다.
 
 ## Black-box 검증 흐름
 

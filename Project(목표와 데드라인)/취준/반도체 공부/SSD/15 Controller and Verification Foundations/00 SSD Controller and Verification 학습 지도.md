@@ -86,6 +86,12 @@ NVMe over PCIe에서 host가 memory의 Submission Queue에 command를 쓰고 doo
 - 펌웨어 경로는 [[06 NVMe SQE와 Read Write 명령 해독|명령 해독]] → [[08 PRP와 페이지 경계 및 PRP List|버퍼 찾기]] → [[10 PCIe TLP와 Memory Read Write 및 Completion|트랜잭션]] → [[13 NVMe CQE와 Phase Tag 및 Status|완료 해독]] 순서다.
 - 검증 경로는 [[11 PCIe MPS와 MRRS 및 전송 분할|패킷 수 계산]], [[15 Flush와 FUA 및 쓰기 영속성|영속성 판정]], [[16 PCIe AER와 NVMe Timeout 및 Reset|시간 초과 복구]], [[17 PCIe ASPM과 NVMe APST|유휴 후 지연]]에서 증상을 골라 본다.
 
+### SSD 펌웨어와 NAND Flash
+
+- [[SSD 펌웨어 입문 - 4 KiB 쓰기 한 건 따라가기#NAND Flash|NAND Flash 13편 목차]] · [[NAND Flash와 NOR Flash의 차이]]에서 셀을, [[SSD 기본 원리와 구조]]에서 4 KiB 쓰기를 본다.
+- FTL-GC의 물리 제약을 확인하려면 [[04 NAND Page와 Block 및 OOB|Page와 Block 및 OOB]] → [[07 NAND Program과 ISPP 및 기록 순서|Program과 ISPP]] → [[08 NAND Erase와 PE Cycle 및 블록 회수|Erase와 P/E Cycle]] → [[13 Bad Block과 BBT 및 대체 블록|Bad Block과 BBT]] 순서로 읽는다.
+- 느린 읽기의 원인을 검토하려면 [[06 NAND Read와 감지 및 데이터 전송|NAND Read]] → [[09 NAND Retention과 데이터 보존|Retention]] → [[10 Read Disturb와 Program Interference|Read Disturb와 Program Interference]] → [[ECC]] → [[12 Read Retry와 NAND 지연 꼬리|Read Retry]] 순서로 본다.
+
 ### Phase 1: 상태와 흐름 제어
 
 1. [[01 FSM과 SSD 상태 전이]]

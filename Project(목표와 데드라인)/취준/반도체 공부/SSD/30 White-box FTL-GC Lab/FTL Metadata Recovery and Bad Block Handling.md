@@ -17,7 +17,7 @@ type: experiment-report
 status: completed
 domain: SSD FTL Validation
 created: 2026-07-28
-updated: 2026-07-28
+updated: 2026-12-18
 source: C:\Users\nei11\venv\venv\GC\docs\persistent_bad_block_recovery_mvp.md
 source_type: local-report
 reliability: deterministic-simulator
@@ -122,6 +122,19 @@ Bounded page mirror model은 protected LPN에 second copy를 둔다.
   - 실제 SSD의 RAID/parity/firmware recovery와 동일하다고 말할 수 없다.
 - 가장 중요한 trade-off:
   - recovery guarantee를 높이려면 write amplification, capacity overhead, mirror/persistence ordering complexity가 증가한다.
+
+## 실제 NAND 펌웨어와 대조하기
+
+아래는 위 실험 결과를 해석하기 위한 공개 구현 비교다. 프로젝트에 새로운 장애 시험을 실행한 결과가 아니다.
+
+| 복구할 대상 | Cosmos+에서 찾을 근거 | 재시작 뒤 확인할 조건 |
+|---|---|---|
+| 불량 위치 | [RecoverBadBlockTable과 SaveBadBlockTable](https://freshliver.github.io/ocp-fw/address__translation_8c_source.html) | 손상된 블록이 다시 할당 후보에 들어가지 않는다. |
+| 새로 발견한 불량 | [UpdatePhyBlockMapForGrownBadBlock 호출](https://freshliver.github.io/ocp-fw/request__schedule_8c_source.html) | 런타임 격리와 재부팅 후 격리가 일치한다. |
+| 저장 시점 | [정상 종료 중 BBT 갱신](https://freshliver.github.io/ocp-fw/nvme__main_8c_source.html) | 정상 종료 없이 끊어졌을 때도 최신 상태를 고르는 근거가 있다. |
+| 사용자 데이터 | 살아 있는 최신 사본과 해당 매핑의 검증 | 대체 블록을 배정해도 원래 값을 찾지 못하면 데이터 복구 성공으로 세지 않는다. |
+
+예를 들어 BBT에는 새 불량이 기록됐지만 매핑 복구가 이전 위치를 가리킨다면, 할당기가 안전한 것과 읽기가 올바른 것은 별개다. 반대로 정상 사본이 있어도 재시작 뒤 어느 세대가 최신인지 결정할 수 없다면 정합성을 보장할 수 없다. [[13 Bad Block과 BBT 및 대체 블록|세 페이지 중 한 페이지가 사라진 예제]]에서 먼저 판정해 본다.
 
 ## 포트폴리오 / 면접 포인트
 
